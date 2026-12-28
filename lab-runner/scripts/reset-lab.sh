@@ -19,4 +19,3 @@ juju status
 
 # New credentials
 juju run data-integrator/leader get-credentials
-

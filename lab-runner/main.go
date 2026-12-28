@@ -23,7 +23,7 @@ var FAIL_MSG = "FAIL"
 
 func main() {
 
-	// var err_arr []error
+	var err_arr []error
 
 	// serial tasks
 	err := reset_lab()
@@ -39,12 +39,12 @@ func main() {
 	create_client()
 
 	//setup for parallelization
-	// var lock sync.Mutex
+	var lock sync.Mutex
 
 	// parallel tasks
 	var waitgrp sync.WaitGroup
 	waitgrp.Add(1)
-	go start_client_writer(&waitgrp, &lock, &err_arr, creds)
+	go start_client_writer(&waitgrp, &lock, &err_arr, credentials)
 	waitgrp.Wait()
 	// TODO probably not going to use this
 	// waitgrp.Go(start_client_writer())
@@ -99,7 +99,7 @@ func create_client() error {
 
 // start the write process
 func start_client_writer(waitcxt *sync.WaitGroup, lock *sync.Mutex, err_arr *[]error,
-	credentials []string) error {
+	credentials map[string]any) error {
 
 	defer waitcxt.Done()
 	args := []string{}
@@ -136,7 +136,9 @@ func get_credentials() (map[string]any, error) {
 	}
 
 	err = json.Unmarshal([]byte(out), &ret)
-	ret = ret["data-integrator/0"].(map[string]any)["results"].(map[string]any)["postgresql"].(map[string]any)
-
+	ret, ok := ret["data-integrator/0"].(map[string]any)["results"].(map[string]any)["postgresql"].(map[string]any)
+	if !ok {
+		return ret, errors.New("Something wrong with credential result, not expected type")
+	}
 	return ret, nil
 }

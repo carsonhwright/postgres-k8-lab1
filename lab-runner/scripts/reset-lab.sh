@@ -15,7 +15,3 @@ juju integrate data-integrator postgresql-k8s
 # Wait until it's ready
 juju wait-for application postgresql-k8s --query='status=="active"' --timeout=20m
 juju wait-for application data-integrator --query='status=="active"' --timeout=10m
-juju status
-
-# New credentials
-juju run data-integrator/leader get-credentials
